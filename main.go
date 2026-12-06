@@ -3,12 +3,15 @@ package main
 import (
 	"fmt"
 	"os"
-
+	_ "github.com/lib/pq"
+	"database/sql"
 	"github.com/vinniedotsys/gator/internal/config"
+	"github.com/vinniedotsys/gator/internal/database"
 )
 
 type state struct {
-	conf	*config.Config 
+	conf	*config.Config
+	db	*database.Queries
 }
 
 func commandsList() commands {
@@ -23,11 +26,22 @@ func main() {
 	cfg, err := config.Read() 
 	if err != nil {
 		fmt.Printf("error reading config: %v", err)
+		os.Exit(1)
 	}
 
 	current_state.conf = &cfg
+
+	dbURL := current_state.conf.DbURL
+	db, err := sql.Open("postgres", dbURL)
+	if err != nil {
+		fmt.Printf("error connecting to DB: %v")
+		os.Exit(1)
+	}
+	current_state.db = database.New(db)
+
 	current_commands := commandsList()
 	current_commands.register("login", handlerLogin)
+	current_commands.register("register", handlerRegister)
 
 	if len(os.Args) < 2 {
 		fmt.Println("command name required")

@@ -1,6 +1,13 @@
 package main
 
-import "fmt"
+import (
+	"context"
+	"fmt"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/vinniedotsys/gator/internal/database"
+)
 
 
 
@@ -8,9 +15,35 @@ func handlerLogin(s *state, cmd command) error {
 	if len(cmd.arguments) != 1 {
 		return fmt.Errorf("login expects 1 arg, %v were provided", len(cmd.arguments))
 	}
-	err := s.conf.SetUser(cmd.arguments[0])
+	user, err := s.db.GetUser(context.Background(), cmd.arguments[0])
+	if err != nil {
+		return err
+	}
+	err = s.conf.SetUser(user.Name)
 	if err == nil {
-		fmt.Printf("username set to: %v", s.conf.CurrentUserName)
+		fmt.Printf("logged into account: %v", s.conf.CurrentUserName)
+	}
+	return err
+}
+
+
+func handlerRegister(s *state, cmd command) error {
+	if len(cmd.arguments) != 1 {
+		return fmt.Errorf("register expects 1 arg, %v were provided", len(cmd.arguments))
+	}
+	params := database.CreateUserParams {
+		ID: uuid.New(),
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
+		Name: cmd.arguments[0],
+	}
+	user, err := s.db.CreateUser(context.Background(), params)
+	if err != nil {
+		return err
+	}
+	err = s.conf.SetUser(user.Name)	
+	if err == nil {
+		fmt.Printf("new user set: %v", user.Name)
 	}
 	return err
 }
