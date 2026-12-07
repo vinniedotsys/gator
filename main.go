@@ -42,6 +42,7 @@ func main() {
 	current_commands := commandsList()
 	current_commands.register("login", handlerLogin)
 	current_commands.register("register", handlerRegister)
+	current_commands.register("reset", handlerReset)
 
 	if len(os.Args) < 2 {
 		fmt.Println("command name required")

@@ -47,3 +47,15 @@ func handlerRegister(s *state, cmd command) error {
 	}
 	return err
 }
+
+func handlerReset(s *state, cmd command) error {
+	if len(cmd.arguments) != 0 {
+		return fmt.Errorf("reset expects no arg, %v were provided", len(cmd.arguments))
+	}
+
+	err := s.db.DeleteUsers(context.Background())
+	if err == nil {
+		fmt.Println("All users have been deleted")
+	}
+	return err
+}
