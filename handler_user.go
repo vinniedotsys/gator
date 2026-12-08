@@ -59,3 +59,23 @@ func handlerReset(s *state, cmd command) error {
 	}
 	return err
 }
+func handlerUsers(s *state, cmd command) error {
+	if len(cmd.arguments) != 0 {
+		return fmt.Errorf("users expects no arg, %v were provided", len(cmd.arguments))
+	}
+
+	users, err := s.db.GetUsers(context.Background())
+	if err == nil {
+		fmt.Println("Registered users:")
+		for _, user := range users {
+			var to_print string
+			to_print = user.Name
+			if user.Name == s.conf.CurrentUserName {
+				to_print += " (current)"
+			}
+			fmt.Println(to_print)
+		}
+	}
+	return err
+}
+
