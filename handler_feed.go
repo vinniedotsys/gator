@@ -35,3 +35,25 @@ func handlerAddFeed(s *state, cmd command) error {
 	}
 	return err
 }
+
+
+func handlerGetFeeds(s *state, cmd command) error {
+	if len(cmd.arguments) != 0 {
+		return fmt.Errorf("feeds expects no arg, %v were provided", len(cmd.arguments))
+	}
+
+	feeds, err := s.db.GetFeeds(context.Background())
+	if err == nil {
+		fmt.Println("Feeds:")
+		fmt.Println("| Name | URL | User |")
+		for _, feed := range feeds {
+			var to_print string
+			to_print = "| " + feed.Name + " | " + feed.Url + " | " + feed.Name_2 + " |"
+			fmt.Println(to_print)
+		}
+	}
+	return err
+
+
+
+}
