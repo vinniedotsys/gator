@@ -47,6 +47,8 @@ func main() {
 	current_commands.register("agg", handlerAgg)
 	current_commands.register("addfeed", handlerAddFeed)
 	current_commands.register("feeds", handlerGetFeeds)
+	current_commands.register("follow", handlerFollow)
+	current_commands.register("following", handlerFollowing)
 
 	if len(os.Args) < 2 {
 		fmt.Println("command name required")
@@ -59,7 +61,7 @@ func main() {
 
 	err = current_commands.run(&current_state, user_command)
 	if err != nil {
-		fmt.Printf("error using command %v: %v", user_command.name, err)
+		fmt.Printf("error using command %v: %v\n", user_command.name, err)
 		os.Exit(1)
 	}
 

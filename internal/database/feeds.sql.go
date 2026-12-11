@@ -80,3 +80,14 @@ func (q *Queries) GetFeeds(ctx context.Context) ([]GetFeedsRow, error) {
 	}
 	return items, nil
 }
+
+const getFromURL = `-- name: GetFromURL :one
+SELECT id FROM feeds WHERE url = $1
+`
+
+func (q *Queries) GetFromURL(ctx context.Context, url string) (uuid.UUID, error) {
+	row := q.db.QueryRowContext(ctx, getFromURL, url)
+	var id uuid.UUID
+	err := row.Scan(&id)
+	return id, err
+}
