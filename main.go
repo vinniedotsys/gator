@@ -14,10 +14,31 @@ type state struct {
 	db	*database.Queries
 }
 
-func commandsList() commands {
+func commandsListMap() commands {
 	return commands{
 		handlers: make(map[string]func(*state, command) error),
 	}
+}
+
+
+func commandsList() commands{
+	commandMap := map[string]func(*state, command) error{
+		"login":     handlerLogin,
+		"register":  handlerRegister,
+		"reset":     handlerReset,
+		"users":     handlerUsers,
+		"agg":       handlerAgg,
+		"addfeed":   middlewareLoggedIn(handlerAddFeed),
+		"feeds":     handlerGetFeeds,
+		"follow":    middlewareLoggedIn(handlerFollow),
+		"following": middlewareLoggedIn(handlerFollowing),
+	}	
+
+	current_commands := commandsListMap()
+	for name, handler := range commandMap {
+		current_commands.register(name, handler)
+	}
+	return current_commands
 }
 
 
@@ -40,15 +61,6 @@ func main() {
 	current_state.db = database.New(db)
 
 	current_commands := commandsList()
-	current_commands.register("login", handlerLogin)
-	current_commands.register("register", handlerRegister)
-	current_commands.register("reset", handlerReset)
-	current_commands.register("users", handlerUsers)
-	current_commands.register("agg", handlerAgg)
-	current_commands.register("addfeed", handlerAddFeed)
-	current_commands.register("feeds", handlerGetFeeds)
-	current_commands.register("follow", handlerFollow)
-	current_commands.register("following", handlerFollowing)
 
 	if len(os.Args) < 2 {
 		fmt.Println("command name required")

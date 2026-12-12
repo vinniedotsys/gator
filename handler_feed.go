@@ -9,15 +9,11 @@ import (
 	"github.com/vinniedotsys/gator/internal/database"
 )
 
-func handlerAddFeed(s *state, cmd command) error {
+func handlerAddFeed(s *state, cmd command, user database.User) error {
 	if len(cmd.arguments) != 2 {
 		return fmt.Errorf("register expects 2 args, %v were provided", len(cmd.arguments))
 	}
 
-	user, err := s.db.GetUser(context.Background(), s.conf.CurrentUserName)
-	if err != nil {
-		return err
-	}
 
 	params := database.CreateFeedParams{
 		ID: uuid.New(),
@@ -69,16 +65,12 @@ func handlerGetFeeds(s *state, cmd command) error {
 
 
 }
-func handlerFollow(s *state, cmd command) error {
+func handlerFollow(s *state, cmd command, user database.User) error {
 	if len(cmd.arguments) != 1 {
 		return fmt.Errorf("follow expects 1 arg, %v were provided", len(cmd.arguments))
 	}
 
 	feed_id, err := s.db.GetFromURL(context.Background(), cmd.arguments[0])
-	if err != nil {
-		return err
-	}
-	user, err := s.db.GetUser(context.Background(), s.conf.CurrentUserName)
 	if err != nil {
 		return err
 	}

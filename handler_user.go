@@ -79,14 +79,9 @@ func handlerUsers(s *state, cmd command) error {
 	return err
 }
 
-func handlerFollowing(s *state, cmd command) error {
+func handlerFollowing(s *state, cmd command, user database.User) error {
 	if len(cmd.arguments) != 0 {
 		return fmt.Errorf("following expects no arg, %v were provided", len(cmd.arguments))
-	}
-
-	user, err := s.db.GetUser(context.Background(), s.conf.CurrentUserName)
-	if err != nil {
-		return err
 	}
 
 	follows, err := s.db.GetFeedFollowsForUser(context.Background(), user.ID)
